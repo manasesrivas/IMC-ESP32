@@ -6,4 +6,5 @@ idf_component_register(
         display_config
         ui_lvgl
         freertos
+        
 )

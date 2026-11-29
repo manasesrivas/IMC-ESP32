@@ -7,6 +7,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "lvgl.h"
+#include "esp_lcd_touch_gt911.h"
+#include "esp_log.h"
+#include "driver/i2c_master.h"
 
 /* Buffer de dibujo de LVGL. Es un arreglo estático en RAM interna,
  * así que es válido para DMA. */
@@ -152,12 +155,64 @@ static void display_flush_cb(lv_display_t *disp, const lv_area_t *area, uint8_t 
     esp_lcd_panel_io_tx_color(s_io, ST7796_RAMWR, px_map, total_pixels * sizeof(uint16_t));
 }
 
-/* ------------------------- LVGL: táctil (deshabilitado) -------------------------
-__attribute__((weak)) void touch_init(void) {}
+void init_bus_i2c(i2c_master_bus_handle_t * i2c_bus){
+    i2c_master_bus_config_t bus_cfg = {
+        .clk_source = I2C_CLK_SRC_DEFAULT,
+        .i2c_port = I2C_NUM_0,
+        .sda_io_num = GPIO_NUM_21,
+        .scl_io_num = GPIO_NUM_22,
+        .glitch_ignore_cnt = 7,
+        .flags.enable_internal_pullup = true,
+    };
+    ESP_ERROR_CHECK(i2c_new_master_bus(&bus_cfg, i2c_bus));
+}
+
+esp_lcd_touch_handle_t tp;
+__attribute__((weak)) void touch_init(void) {
+    esp_lcd_panel_io_handle_t tp_io = NULL;
+    i2c_master_bus_handle_t i2c_bus;
+    init_bus_i2c(&i2c_bus);
+    esp_lcd_panel_io_i2c_config_t io_config = ESP_LCD_TOUCH_IO_I2C_GT911_CONFIG();
+    
+    ESP_ERROR_CHECK(esp_lcd_new_panel_io_i2c(i2c_bus, &io_config, &tp_io));
+
+    esp_lcd_touch_io_gt911_config_t tp_gt911_config = {
+        .dev_addr = io_config.dev_addr,
+    };
+
+    esp_lcd_touch_config_t tp_cfg = {
+        .x_max = TFT_WIDTH,
+        .y_max = TFT_HEIGHT,
+        .rst_gpio_num = -1,
+        .int_gpio_num = -1,
+        .levels = {
+            .reset = 0,
+            .interrupt = 0,
+        },
+        .flags = {
+            .swap_xy = 0,
+            .mirror_x = 0,
+            .mirror_y = 0,
+        },
+        .driver_data = &tp_gt911_config,
+    };
+
+    esp_lcd_touch_new_i2c_gt911(tp_io, &tp_cfg, &tp);
+
+}
 __attribute__((weak)) bool touch_read(uint16_t *x, uint16_t *y)
 {
-    (void)x;
-    (void)y;
+    uint16_t xi[1], yi[1], strength[1];
+    uint8_t count = 0;
+
+    esp_lcd_touch_read_data(tp);
+    bool pressed = esp_lcd_touch_get_coordinates(tp, x, y, strength, &count, 1);
+    if (pressed && count > 0) {
+        // ESP_LOGI("TOUCH", "x=%d y=%d", xi[0], yi[0]);
+        return true;
+    }
+     
+
     return false;
 }
 
@@ -174,7 +229,6 @@ static void display_touchpad_read(lv_indev_t *indev, lv_indev_data_t *data)
         data->state = LV_INDEV_STATE_RELEASED;
     }
 }
-*/
 
 /* ------------------------- LVGL: tick ------------------------- */
 
@@ -190,7 +244,7 @@ static uint32_t ticks(void)
 void init_display(void)
 {
     st7796_init();
-    /* touch_init(); */
+    touch_init();
     lv_init();
     lv_tick_set_cb(ticks);
 
@@ -201,9 +255,7 @@ void init_display(void)
                            LV_DISPLAY_RENDER_MODE_PARTIAL);
     lv_display_set_rotation(s_disp, LV_DISPLAY_ROTATION_0);
 
-    /* Táctil deshabilitado:
     lv_indev_t *indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     lv_indev_set_read_cb(indev, display_touchpad_read);
-    */
 }
