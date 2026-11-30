@@ -8,4 +8,5 @@ idf_component_register(SRCS "display_config.c"
         esp_timer
         lvgl
         esp_lcd_touch_gt911
+        wifi_manage
 )
