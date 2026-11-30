@@ -16,6 +16,14 @@ extern "C" {
 #include "ui_events.h"
 
 
+extern void ui_ScreenFimware_screen_init(void);
+extern void ui_ScreenFimware_screen_destroy(void);
+extern lv_obj_t *ui_ScreenFimware;
+extern lv_obj_t *ui_ContainerConnectedWifi;
+extern lv_obj_t *ui_LabelNameWifiConnected;
+extern lv_obj_t *ui_ContainerListWifi;
+extern lv_obj_t * ui_list_wifi;
+
 // SCREEN: ui_splashScreen
 void ui_splashScreen_screen_init(void);
 void ui_event_splashScreen(lv_event_t * e);
@@ -51,6 +59,8 @@ extern lv_obj_t * ui_imgWeight;
 extern lv_obj_t * ui_Container2;
 extern lv_obj_t * ui_Button3;
 extern lv_obj_t * ui_Image3;
+
+extern lv_obj_t * ui_DropdowMenu;
 // CUSTOM VARIABLES
 
 // EVENTS

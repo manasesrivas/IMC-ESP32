@@ -5,6 +5,13 @@
 
 #include "ui.h"
 
+static void event_menu(lv_event_t * e){
+    lv_obj_t * dd = lv_event_get_target(e);
+    if(lv_dropdown_get_selected(dd) == 1) { /* opción "wifi" -> pantalla ui_wifi (ui_ScreenFimware) */
+        _ui_screen_change(&ui_ScreenFimware, LV_SCR_LOAD_ANIM_NONE, 0, 0, &ui_ScreenFimware_screen_init);
+    }
+}
+
 void ui_homeScreen_screen_init(void)
 {
     ui_homeScreen = lv_obj_create(NULL);
@@ -262,5 +269,14 @@ void ui_homeScreen_screen_init(void)
     lv_obj_add_flag(ui_Image3, LV_OBJ_FLAG_CLICKABLE);     /// Flags
     lv_obj_remove_flag(ui_Image3, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
+ui_DropdowMenu = lv_dropdown_create(ui_homeScreen);
+lv_dropdown_set_options( ui_DropdowMenu, "inicio\nwifi" );
+lv_obj_set_width( ui_DropdowMenu, 150);
+lv_obj_set_height( ui_DropdowMenu, LV_SIZE_CONTENT);   /// 1
+lv_obj_set_x( ui_DropdowMenu, -73 );
+lv_obj_set_y( ui_DropdowMenu, -215 );
+lv_obj_set_align( ui_DropdowMenu, LV_ALIGN_CENTER );
+lv_obj_add_flag( ui_DropdowMenu, LV_OBJ_FLAG_SCROLL_ON_FOCUS );
 
+lv_obj_add_event_cb(ui_DropdowMenu, event_menu, LV_EVENT_VALUE_CHANGED, NULL);
 }

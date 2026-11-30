@@ -8,6 +8,13 @@
 
 ///////////////////// VARIABLES ////////////////////
 
+extern void ui_ScreenFimware_screen_init(void);
+extern void ui_ScreenFimware_screen_destroy(void);
+lv_obj_t *ui_ScreenFimware;
+lv_obj_t *ui_ContainerConnectedWifi;
+lv_obj_t *ui_LabelNameWifiConnected;
+lv_obj_t *ui_ContainerListWifi;
+lv_obj_t * ui_list_wifi;
 
 // SCREEN: ui_splashScreen
 void ui_splashScreen_screen_init(void);
@@ -45,6 +52,8 @@ lv_obj_t * ui_imgWeight;
 lv_obj_t * ui_Container2;
 lv_obj_t * ui_Button3;
 lv_obj_t * ui_Image3;
+
+lv_obj_t * ui_DropdowMenu;
 // CUSTOM VARIABLES
 
 // EVENTS
@@ -67,7 +76,7 @@ void ui_event_splashScreen(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_SCREEN_LOADED) {
-        _ui_screen_change(&ui_homeScreen, LV_SCR_LOAD_ANIM_OVER_BOTTOM, 0, 1000, &ui_homeScreen_screen_init);
+        _ui_screen_change(&ui_homeScreen, LV_SCR_LOAD_ANIM_NONE, 0, 1000, &ui_homeScreen_screen_init);
         _ui_screen_delete(&ui_splashScreen);
     }
 }
@@ -82,6 +91,7 @@ void ui_init(void)
     lv_disp_set_theme(dispp, theme);
     ui_splashScreen_screen_init();
     ui_homeScreen_screen_init();
+    ui_ScreenFimware_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_splashScreen);
 }
